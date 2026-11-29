@@ -9,7 +9,7 @@ A homelab built from scratch, documented as a learning log and a portfolio — w
 | **Monitoring** | LibreNMS on 8 devices, central logs, alerts to my phone |
 | **Hosting** | My websites, self-hosted on Proxmox (moved off AWS) |
 | **Backups** | 3-2-1: nightly to a backup server on its own machine, plus offsite in Cloudflare R2 |
-| **Documented** | 64 sessions in [`runbooks/`](runbooks/) |
+| **Documented** | 66 sessions in [`runbooks/`](runbooks/) |
 
 **Contents:** [Goals](#goals) · [Network map](#network-map) · [How the lab reaches the internet](#how-the-lab-reaches-the-internet) · [Segmentation](#segmentation-a-sign-and-a-guard) · [Monitoring](#monitoring-and-alerts) · [Known gap](#known-gap) · [Hardware](#hardware) · [What's next](#whats-next) · [Something I learned](#something-i-learned)
 
@@ -286,18 +286,19 @@ I triggered this one on purpose from testkit to prove the whole chain works, fro
 
 ## Hardware
 
-| Device | Role | Notes |
-|---|---|---|
-| **Lenovo ThinkCentre M720q** (`pve-node1`) | Proxmox VE host, **64 GB RAM** | Runs Hermes (my websites) and Wazuh (my SIEM). OpenClaw was retired in [`SESSION-59`](runbooks/SESSION-59-suricata-servers-openclaw-retired-backup-fix-wazuh-live-2026-11-15.md) |
-| **HP t655** (`t655-fw`) | Firewall | OPNsense 26.7: gateway for the servers and the lab, stateful rules, DHCP and DNS for the lab, Suricata IDS |
-| **HP t640** (`t640-mon`) | Monitoring | Debian 13, key-only SSH: LibreNMS, central logs, phone alerts |
-| **HP t640** (`pbs`) | Backup server | Proxmox Backup Server 4.2: incremental, deduplicated backups on a second machine |
-| **Cisco SG300-10** | Switch | VLANs and the trunk to the firewall. It no longer routes between rooms: the firewall does |
-| **GL.iNet Beryl AX** | Edge router | Wired WAN with automatic WiFi failover (tested by pulling the cable: zero packets lost) |
-| **Lenovo 100e** (`testkit`) | Lab client | Kali Linux: test and attack box on the lab VLAN |
-| **"command"** (HP laptop) | Admin workstation, 32 GB | Took over admin work in [`SESSION-60`](runbooks/SESSION-60-printer-foothold-command-admin-t640-agent-hermes-disk-2026-11-16.md) when the old Mint laptop (4 GB) ran out of memory |
-| **Mint laptop** | Admin workstation (old) | Replaced by command in [`SESSION-62`](runbooks/SESSION-62-mint-to-command-migration-and-mac-scrub-2026-11-21.md); drive to be wiped before any reuse |
-| **HP OfficeJet Pro 8025e** | Practice target | Networked on purpose, the opposite of the Canon printer I took off the network |
+| Device | Role | RAM | Notes |
+|---|---|---|---|
+| **Lenovo ThinkCentre M720q** (`pve-node1`) | Proxmox VE host | **64 GB** | Hermes (my websites) **20 GB** + Wazuh (my SIEM) **8 GB** + host ~4 GB → about 32 GB free. OpenClaw was retired in [`SESSION-59`](runbooks/SESSION-59-suricata-servers-openclaw-retired-backup-fix-wazuh-live-2026-11-15.md) |
+| **HP t655** (`t655-fw`) | Firewall | 16 GB | OPNsense 26.7: gateway for the servers and the lab, stateful rules, DHCP and DNS for the lab, Suricata IDS |
+| **HP t640** (`t640-mon`) | Monitoring | 12 GB | Debian 13, key-only SSH: LibreNMS, central logs, phone alerts |
+| **HP t640** (`pbs`) | Backup server | 8 GB | Proxmox Backup Server 4.2: incremental, deduplicated backups on a second machine |
+| **Cisco SG300-10** | Switch | — | VLANs and the trunk to the firewall. It no longer routes between rooms: the firewall does |
+| **GL.iNet Beryl AX** | Edge router | — | Wired WAN with automatic WiFi failover (tested by pulling the cable: zero packets lost). Key-only SSH ([`SESSION-66`](runbooks/SESSION-66-beryl-key-only-pbs-retention-fix-and-catch-up-2026-11-25.md)) |
+| **Lenovo 100e** (`testkit`) | Lab client | 4 GB (soldered) | Kali Linux: test and attack box on the lab VLAN |
+| **"command"** (HP laptop) | Admin workstation | 32 GB | Took over admin work in [`SESSION-60`](runbooks/SESSION-60-printer-foothold-command-admin-t640-agent-hermes-disk-2026-11-16.md) when the old Mint laptop ran out of memory |
+| **Dell Latitude 7430** (Windows) | Backup admin workstation | 32 GB | Used only when needed; Wazuh agent installed |
+| **Mintstation** (old Dell, Mint) | Retired admin laptop → future lab target | 6 GB + 2.8 GiB zram | Replaced by command in [`SESSION-62`](runbooks/SESSION-62-mint-to-command-migration-and-mac-scrub-2026-11-21.md). RAM 4 → 6 GB with a stick from an old MacBook Pro (2026-11-24) |
+| **HP OfficeJet Pro 8025e** | Practice target | — | Networked on purpose, the opposite of the Canon printer I took off the network |
 
 **Backups (3-2-1):** every night Hermes and Wazuh go to a **Proxmox Backup Server on its own machine** (00:30), Hermes also goes to local storage (02:00), and that copy is uploaded offsite to Cloudflare R2 (03:30). The backup client uses a token that can add backups but not delete them. A failed or warned backup on either machine sends a Telegram message to my phone ([`SESSION-63`](runbooks/SESSION-63-backup-alerts-to-phone-and-first-week-of-pbs-2026-11-22.md)). This came out of two silent backup failures caused by a full disk ([`SESSION-59`](runbooks/SESSION-59-suricata-servers-openclaw-retired-backup-fix-wazuh-live-2026-11-15.md), [`SESSION-61`](runbooks/SESSION-61-backup-scare-and-proxmox-backup-server-2026-11-19.md)).
 
@@ -315,7 +316,7 @@ Details for each machine are in [`hardware/`](hardware/) and [`services/`](servi
 - [x] **Wazuh SIEM** live, first agents (Hermes, Proxmox): [`SESSION-59`](runbooks/SESSION-59-suricata-servers-openclaw-retired-backup-fix-wazuh-live-2026-11-15.md)
 - [x] Wazuh agent on the monitoring box: [`SESSION-60`](runbooks/SESSION-60-printer-foothold-command-admin-t640-agent-hermes-disk-2026-11-16.md)
 - [x] Wazuh agent on my admin laptop, first detection, and key-only SSH on the servers: [`SESSION-64`](runbooks/SESSION-64-mint-retired-key-only-ssh-command-agent-2026-11-22.md)
-- [ ] Wazuh: firewall and Suricata logs, SSH logins from journald, the Windows laptop
+- [x] Firewall, Suricata IDS alerts and the Windows laptop in Wazuh (7 agents), tested end to end from the lab: [`SESSION-65`](runbooks/SESSION-65-firewall-and-windows-into-wazuh-2026-11-23.md)
 - [x] Backups on a separate machine (Proxmox Backup Server): [`SESSION-61`](runbooks/SESSION-61-backup-scare-and-proxmox-backup-server-2026-11-19.md)
 - [x] Backup failures reach my phone (Proxmox + PBS → Telegram): [`SESSION-63`](runbooks/SESSION-63-backup-alerts-to-phone-and-first-week-of-pbs-2026-11-22.md)
 - [ ] Restore test (waiting for a second SSD in the Proxmox host)

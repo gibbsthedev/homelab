@@ -32,7 +32,7 @@ the VMs on pve-node1 · **this box** · Cloudflare R2 offsite.
 | --- | --- |
 | OS | Proxmox Backup Server **4.2**, ext4, No-Subscription repo (enterprise disabled) |
 | Datastore | `homelab` at `/mnt/datastore/homelab`, ~96 GB, **shares the root filesystem** |
-| Retention (prune, daily) | keep last 3 · daily 7 · weekly 4 · monthly 3 |
+| Retention (prune, daily) | **keep last 3 · daily 5 · weekly 2 · monthly 1** since 2026-11-27 (was 3/7/4/3: 70% full at ~7 GB/night — sized wrong, SESSION-66) |
 | Garbage collection | daily |
 | Verify job | Sun 04:00, skip verified, re-verify after 30 days |
 | Backup client | user `pve-backup@pbs`, token `pve-backup@pbs!pve-node1`, role **DatastoreBackup** on `/datastore/homelab` (user + token). Cannot delete or prune. Secret in Apple Passwords |
@@ -43,7 +43,7 @@ the VMs on pve-node1 · **this box** · Cloudflare R2 offsite.
 ## Known limits
 - One SSD: no redundancy. R2 is the other copy.
 - Datastore on the root filesystem: a full datastore fills the OS. Watched by LibreNMS "Space on / ≥90%".
-- Logs to journald (no /var/log/auth.log): SSH logins don't reach Wazuh yet. Fix planned: journald `<localfile>` filtered to sshd/sshd-session/sudo/su/login (SESSION-64).
+- Logs to journald (no /var/log/auth.log). **SSH logins do reach Wazuh**: the agent install already reads journald (found 2026-11-23, SESSION-65; no config change needed).
 - **Key-only SSH** since 2026-11-22: `/etc/ssh/sshd_config.d/10-hardening.conf` (PermitRootLogin prohibit-password, no passwords) (SESSION-64).
 
 ## Next
@@ -51,3 +51,4 @@ the VMs on pve-node1 · **this box** · Cloudflare R2 offsite.
 - [x] Notifications: webhook `telegram` + matcher `pbs-to-telegram` (error, warning) → phone (SESSION-63)
 - First week: 40% used after the first full backups, dedup factor 5.14; Wazuh incremental ~1.4 GiB/night (SESSION-63)
 - [ ] UPS
+- 2026-11-27 measured: nightly changed blocks Wazuh ~9.7 GiB, Hermes ~7.5 GiB; on-disk 63.6 GiB, dedup 16.7. One storage slot only (2nd M.2 slot is E-key 2230 Wi-Fi) (SESSION-66).

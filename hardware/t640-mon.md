@@ -123,3 +123,4 @@ ACPI tables (hotkey/BIOS-settings interface). Logged, ignored; hidden from the c
 - [x] SSH from command with its own key (SESSION-62)
 - [x] Mint's .142/.186 dropped from nftables + nginx, Mint's key removed (SESSION-64)
 - [x] PBS (192.168.10.30) added as LibreNMS device 8 (SESSION-61). The spare t640 is no longer a cold spare for this box: it became `pbs`
+- Printing (SESSION-66 catch-up): `cups-browsed` disabled (it auto-created a `Canon_MG3600_series_USB` queue from ipp-usb's localhost announcement); clients use the `MG3620` queue (old Mint: raw). Open: an extra blank page after every job (server/driver side, Gutenprint suspected).

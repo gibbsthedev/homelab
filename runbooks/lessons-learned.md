@@ -644,3 +644,20 @@
 - Drop-in sshd files beat editing vendor configs; the first value wins, so name the file to be read first (00-/10-).
 - sshd -T shows what's in effect. Prove the negative: ssh -o PubkeyAuthentication=no must be refused.
 - Compare a working machine with a broken one: same agent, log file vs journald, isolates the cause.
+
+## 2026-11-23 → 25 -- firewall, Suricata and Windows into Wazuh
+- Check whether the data is already there before adding config to collect it.
+- Back up before every edit: an XML typo stopped an agent; the backup fixed it in seconds.
+- A signature matches bytes on the wire, not a website: curl -d 'uid=0(root)' http://example.com replaced a dead test site.
+- An IDS only sees traffic that crosses it. Check the client's path (ip -br a) before blaming the rules.
+- Turn off what lets the SIEM command the firewall (remote commands, active response).
+- Collect on purpose: high-volume logs already stored elsewhere stay out.
+
+## 2026-11-25 → 29 -- Beryl key-only, PBS retention corrected, catch-up
+- Size backup retention from measured nightly change × snapshots kept, against the real datastore. Defaults filled PBS to 70%.
+- One day of data predicts nothing; measure a week.
+- GC frees nothing for 24 h after a prune: "Removed 0 B" right away is normal.
+- Read before you silence: a level-7 "hidden files" alert was a FAT EFI partition.
+- Embedded routers keep SSH settings elsewhere (Dropbear/UCI); firmware upgrades can undo them.
+- With a CUPS server that has the driver, clients send raw.
+- Write down side-chat work so the repo matches reality.
