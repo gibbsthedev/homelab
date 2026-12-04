@@ -9,7 +9,7 @@ A homelab built from scratch, documented as a learning log and a portfolio — w
 | **Monitoring** | LibreNMS on 8 devices, central logs, alerts to my phone |
 | **Hosting** | My websites, self-hosted on Proxmox (moved off AWS) |
 | **Backups** | 3-2-1: nightly to a backup server on its own machine, plus offsite in Cloudflare R2 |
-| **Documented** | 66 sessions in [`runbooks/`](runbooks/) |
+| **Documented** | 69 sessions in [`runbooks/`](runbooks/) |
 
 **Contents:** [Goals](#goals) · [Network map](#network-map) · [How the lab reaches the internet](#how-the-lab-reaches-the-internet) · [Segmentation](#segmentation-a-sign-and-a-guard) · [Monitoring](#monitoring-and-alerts) · [Known gap](#known-gap) · [Hardware](#hardware) · [What's next](#whats-next) · [Something I learned](#something-i-learned)
 
@@ -288,14 +288,14 @@ I triggered this one on purpose from testkit to prove the whole chain works, fro
 
 | Device | Role | RAM | Notes |
 |---|---|---|---|
-| **Lenovo ThinkCentre M720q** (`pve-node1`) | Proxmox VE host | **64 GB** | Hermes (my websites) **20 GB** + Wazuh (my SIEM) **8 GB** + host ~4 GB → about 32 GB free. OpenClaw was retired in [`SESSION-59`](runbooks/SESSION-59-suricata-servers-openclaw-retired-backup-fix-wazuh-live-2026-11-15.md) |
+| **Lenovo ThinkCentre M720q** (`pve-node1`) | Proxmox VE host | **64 GB** | Hermes (my websites) **20 GB** + Wazuh (my SIEM) **8 GB** + host ~4 GB → about 32 GB free. OpenClaw was retired in [`SESSION-59`](runbooks/SESSION-59-suricata-servers-openclaw-retired-backup-fix-wazuh-live-2026-11-15.md). Second NVMe (500 GB, `ssd500`) through a PCIe riser since [`SESSION-69`](runbooks/SESSION-69-m720q-pcie-riser-second-nvme-ssd500-2026-12-04.md) |
 | **HP t655** (`t655-fw`) | Firewall | 16 GB | OPNsense 26.7: gateway for the servers and the lab, stateful rules, DHCP and DNS for the lab, Suricata IDS |
 | **HP t640** (`t640-mon`) | Monitoring | 12 GB | Debian 13, key-only SSH: LibreNMS, central logs, phone alerts |
-| **HP t640** (`pbs`) | Backup server | 8 GB | Proxmox Backup Server 4.2: incremental, deduplicated backups on a second machine |
+| **HP t640** (`pbs`) | Backup server | 8 GB | Proxmox Backup Server 4.2: incremental, deduplicated backups on a second machine. Backups land on a 465 GB salvaged HDD since the OS disk filled ([`SESSION-68`](runbooks/SESSION-68-pbs-full-mac-drive-imaged-second-datastore-2026-12-02.md)) |
 | **Cisco SG300-10** | Switch | — | VLANs and the trunk to the firewall. It no longer routes between rooms: the firewall does |
 | **GL.iNet Beryl AX** | Edge router | — | Wired WAN with automatic WiFi failover (tested by pulling the cable: zero packets lost). Key-only SSH ([`SESSION-66`](runbooks/SESSION-66-beryl-key-only-pbs-retention-fix-and-catch-up-2026-11-25.md)) |
 | **Lenovo 100e** (`testkit`) | Lab client | 4 GB (soldered) | Kali Linux: test and attack box on the lab VLAN |
-| **"command"** (HP laptop) | Admin workstation | 32 GB | Took over admin work in [`SESSION-60`](runbooks/SESSION-60-printer-foothold-command-admin-t640-agent-hermes-disk-2026-11-16.md) when the old Mint laptop ran out of memory |
+| **"command"** (HP laptop) | Admin workstation | 32 GB | Took over admin work in [`SESSION-60`](runbooks/SESSION-60-printer-foothold-command-admin-t640-agent-hermes-disk-2026-11-16.md) when the old Mint laptop ran out of memory. Moved live from a 1 TB hard drive to a 256 GB NVMe in its native M.2 slot ([`SESSION-67`](runbooks/SESSION-67-command-to-nvme-live-migration-2026-12-01.md)) |
 | **Dell Latitude 7430** (Windows) | Backup admin workstation | 32 GB | Used only when needed; Wazuh agent installed |
 | **Mintstation** (old Dell, Mint) | Retired admin laptop → future lab target | 6 GB + 2.8 GiB zram | Replaced by command in [`SESSION-62`](runbooks/SESSION-62-mint-to-command-migration-and-mac-scrub-2026-11-21.md). RAM 4 → 6 GB with a stick from an old MacBook Pro (2026-11-24) |
 | **HP OfficeJet Pro 8025e** | Practice target | — | Networked on purpose, the opposite of the Canon printer I took off the network |
