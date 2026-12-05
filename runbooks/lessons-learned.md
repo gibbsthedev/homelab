@@ -682,3 +682,16 @@
 - An x4 card in an x16 slot is normal: it sits at the keyed end of the slot.
 - Riser-kit brackets are made for 4-port NICs; check yours against your card.
 - A new NVMe can rename the old one (nvme0 ↔ nvme1). Pick disks by model in the UI, never wipe by name from memory.
+
+## 2026-12-04 -- restore test passed, old datastore deleted
+- A backup isn't proven until it boots: restore to a new VMID, on other storage, NIC disconnected (link_down=1).
+- Unique ☑ gives new MACs, but static in-guest IPs still clash; the disconnected NIC is the safety.
+- Restores copy the config, onboot included.
+- Delete an old datastore in order: client storage entry → its jobs → the datastore (--destroy-data).
+
+## 2026-12-05 -- Wazuh disk doubled, patching, first vulnerability review
+- Count unique CVEs per machine and package before reacting: 76,000 findings were 55 unique criticals.
+- A scanner's critical list and `apt list --upgradable` answer different questions; check both.
+- Proxmox: `apt full-upgrade`, then check any USB datastore mounted before the next backup.
+- An nmap sweep from a home device is the honest segmentation test: every server port filtered.
+- Old network gear is often the weakest link: HTTP-only admin, decade-old firmware.
