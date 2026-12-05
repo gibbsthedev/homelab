@@ -661,3 +661,24 @@
 - Embedded routers keep SSH settings elsewhere (Dropbear/UCI); firmware upgrades can undo them.
 - With a CUPS server that has the driver, clients send raw.
 - Write down side-chat work so the repo matches reality.
+
+## 2026-12-01 -- command moved live from HDD to NVMe
+- Photograph the board before buying parts: command had a native M.2 slot (CN1900 "SSD"); the daughterboard I bought wasn't needed.
+- A ~12-wire ribbon carries SATA, not PCIe NVMe.
+- rsync -aAXHx + a separate copy of /boot/efi migrates a live install; pull UUIDs from findmnt/blkid into sed, never type them.
+- rsync's % is meaningless while it's still discovering files; compare df on both sides.
+- HP firmware reset efibootmgr's boot order on every reboot; setting it in the BIOS stuck.
+
+## 2026-12-02 -- PBS full, Mac drive imaged, second datastore
+- A datastore on the OS disk fills the OS too: 100% datastore = 100% root. Keep backup data on its own disk.
+- Image before you wipe anything that might hold someone's data; dd inside tmux, check if=/of= twice.
+- conv=sync pads the last block: a GPT size mismatch on an image can be padding. Truncate to the exact disk size.
+- PBS token rights = token ACL ∩ user ACL. A new datastore needs the role for the user AND the token.
+- pvesm add pbs needs --password to test the login; read secrets into variables, never onto the screen.
+
+## 2026-12-04 -- second NVMe in the M720q through the PCIe riser
+- Look up how others did the exact install before opening the case; the documented order would have saved an evening.
+- M720q riser: card into the riser first, then riser + card into the board as one unit. The DisplayPort module and the 2.5" bay give way.
+- An x4 card in an x16 slot is normal: it sits at the keyed end of the slot.
+- Riser-kit brackets are made for 4-port NICs; check yours against your card.
+- A new NVMe can rename the old one (nvme0 ↔ nvme1). Pick disks by model in the UI, never wipe by name from memory.
