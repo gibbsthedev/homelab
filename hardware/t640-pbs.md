@@ -14,7 +14,7 @@ the VMs on pve-node1 · **this box** · Cloudflare R2 offsite.
 | Serial | xxxx |
 | CPU | AMD Ryzen Embedded R1505G — 2 cores / 4 threads |
 | RAM | **8 GB** DDR4 (2 × 4 GB from the spares box) |
-| Storage | 128 GB M.2 2280 **SATA** SSD — OS + datastore on one disk |
+| Storage | 128 GB M.2 2280 **SATA** SSD — OS + old datastore `homelab` · **465 GB 2.5" HDD over USB 3 (UASP)** — datastore `homelab-hdd` since 2026-12-02 (SESSION-68) |
 | Wired NIC | Realtek r8169 → `nic0` (pinned interface names) |
 | LAN MAC | xx:xx:xx:xx:xx:xx |
 | Power | HP 19.5 V / 2.31 A barrel brick (4.5 mm blue tip). On 24/7 |
@@ -31,17 +31,19 @@ the VMs on pve-node1 · **this box** · Cloudflare R2 offsite.
 | Item | Value |
 | --- | --- |
 | OS | Proxmox Backup Server **4.2**, ext4, No-Subscription repo (enterprise disabled) |
-| Datastore | `homelab` at `/mnt/datastore/homelab`, ~96 GB, **shares the root filesystem** |
-| Retention (prune, daily) | **keep last 3 · daily 5 · weekly 2 · monthly 1** since 2026-11-27 (was 3/7/4/3: 70% full at ~7 GB/night — sized wrong, SESSION-66) |
-| Garbage collection | daily |
+| Datastores | **`homelab-hdd`** on the USB HDD (465 GB, ext4, receives nightly backups since 2026-12-02) · `homelab` on the root filesystem (~96 GB, **filled to 100% on 2026-12-02**, kept as history, nothing new written) |
+| Retention `homelab` (prune, daily) | **keep last 3 · daily 5 · weekly 2 · monthly 1** since 2026-11-27 (was 3/7/4/3: 70% full at ~7 GB/night — sized wrong, SESSION-66) |
+| Garbage collection | daily (`homelab`) |
+| `homelab-hdd` jobs | prune **04:00** keep last 3 · daily 7 · weekly 4 · monthly 3 · GC **04:30** · verify **Sun 05:00** (skip verified, 30 days) |
 | Verify job | Sun 04:00, skip verified, re-verify after 30 days |
-| Backup client | user `pve-backup@pbs`, token `pve-backup@pbs!pve-node1`, role **DatastoreBackup** on `/datastore/homelab` (user + token). Cannot delete or prune. Secret in Apple Passwords |
-| On pve-node1 | storage `pbs-homelab` (fingerprint pinned, Keep all backups); job **00:30**, VMs 101 + 102, keep-all |
+| Backup client | user `pve-backup@pbs`, token `pve-backup@pbs!pve-node1`, role **DatastoreBackup** on `/datastore/homelab` and `/datastore/homelab-hdd` (user + token: a token's rights are the intersection with its user's, SESSION-68). Cannot delete or prune. Secret in Apple Passwords |
+| On pve-node1 | storage **`pbs-hdd`** (job **00:30**, VMs 101 + 102, keep-all) · `pbs-homelab` (old, no job). Fingerprint pinned on both |
 | SNMP | snmpd on 192.168.10.30:161, v2c read-only, unique community, answers only t640-mon. LibreNMS device |
 | Wazuh | agent `pbs` (manager 192.168.10.20) |
 
 ## Known limits
-- One SSD: no redundancy. R2 is the other copy.
+- No redundancy on either disk. R2 is the other copy.
+- The datastore HDD is on USB: if it drops, the backup fails loudly (Telegram). Bare on an adapter for now; enclosure to come.
 - Datastore on the root filesystem: a full datastore fills the OS. Watched by LibreNMS "Space on / ≥90%".
 - Logs to journald (no /var/log/auth.log). **SSH logins do reach Wazuh**: the agent install already reads journald (found 2026-11-23, SESSION-65; no config change needed).
 - **Key-only SSH** since 2026-11-22: `/etc/ssh/sshd_config.d/10-hardening.conf` (PermitRootLogin prohibit-password, no passwords) (SESSION-64).
