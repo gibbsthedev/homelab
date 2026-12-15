@@ -317,9 +317,10 @@ Details for each machine are in [`hardware/`](hardware/) and [`services/`](servi
 - [x] Wazuh agent on the monitoring box: [`SESSION-60`](runbooks/SESSION-60-printer-foothold-command-admin-t640-agent-hermes-disk-2026-11-16.md)
 - [x] Wazuh agent on my admin laptop, first detection, and key-only SSH on the servers: [`SESSION-64`](runbooks/SESSION-64-mint-retired-key-only-ssh-command-agent-2026-11-22.md)
 - [x] Firewall, Suricata IDS alerts and the Windows laptop in Wazuh (7 agents), tested end to end from the lab: [`SESSION-65`](runbooks/SESSION-65-firewall-and-windows-into-wazuh-2026-11-23.md)
+- [x] **Wazuh tuned**: 231k alerts measured, three custom rules, real visitor IPs behind the Cloudflare tunnel, level 10+ alerts to my phone: [`SESSION-72`](runbooks/SESSION-72-wazuh-tuned-real-ips-and-level10-to-phone-2026-12-15.md)
 - [x] Backups on a separate machine (Proxmox Backup Server): [`SESSION-61`](runbooks/SESSION-61-backup-scare-and-proxmox-backup-server-2026-11-19.md)
 - [x] Backup failures reach my phone (Proxmox + PBS → Telegram): [`SESSION-63`](runbooks/SESSION-63-backup-alerts-to-phone-and-first-week-of-pbs-2026-11-22.md)
-- [ ] Restore test (waiting for a second SSD in the Proxmox host)
+- [x] Restore test passed (full VM, new VMID, network disconnected): [`SESSION-70`](runbooks/SESSION-70-pbs-restore-test-and-old-datastore-removed-2026-12-04.md)
 - [x] RAM tested (memtest, 0 errors), monitoring box 4 → 12 GB: [`SESSION-58`](runbooks/SESSION-58-memtest-ram-moves-and-snmpd-boot-race-2026-11-15.md)
 - [x] Firewall RAM 4 → 16 GB: [`SESSION-58`](runbooks/SESSION-58-memtest-ram-moves-and-snmpd-boot-race-2026-11-15.md)
 - [ ] Attack the printer from the lab, then harden it one control at a time

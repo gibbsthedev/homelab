@@ -695,3 +695,13 @@
 - Proxmox: `apt full-upgrade`, then check any USB datastore mounted before the next backup.
 - An nmap sweep from a home device is the honest segmentation test: every server port filtered.
 - Old network gear is often the weakest link: HTTP-only admin, decade-old firmware.
+
+## 2026-12-15 -- Wazuh tuned, real visitor IPs, level 10+ to my phone
+- Measure before tuning: 231k alerts in 11 days were mostly 2 problems I'd never have guessed.
+- Group alerts by rule ID, not description: per-CVE descriptions hid 61,000 alerts.
+- A huge count can be one problem repeating: 154,000 "disk full" alerts were one full disk logging every few seconds.
+- Not every noisy alert is a false positive; sometimes the fix is the machine, not the rule.
+- Behind a Cloudflare tunnel every visitor is 127.0.0.1 until the web server logs CF-Connecting-IP (mod_remoteip, %a), and trusts it only from localhost.
+- A phone alert should mean "act now": CVEs with no fix go to level 7 and come back when a patch ships.
+- sudo + globs: the shell expands * before sudo runs, as the user who can't read the folder.
+- Telegram 404 = broken URL (often an empty variable); 401 = wrong token.

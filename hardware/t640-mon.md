@@ -110,7 +110,7 @@ ACPI tables (hotkey/BIOS-settings interface). Logged, ignored; hidden from the c
 - [x] Beryl (beryl-ax) added as SNMP device 7 and syslog source (2026-11-11, SESSION-50); nftables 514 = { .1, .165, .195 }
 - [x] Alerts → Telegram (operation "Telegram – notify" on every rule, 2026-11-11)
 - [x] Alert rules: "Space on / ≥90% / ≥95%" (5-min delay, recovery on); expected-down ports ignored (2026-11-08)
-- [ ] Alert transport (Telegram); cover non-root mounts + Proxmox thin pool
+- [ ] Alert rules for non-root mounts + Proxmox thin pool (Telegram transport done 2026-11-11, see above)
 
 ## Findings 2026-11-13 (SESSION-53)
 - Firewall log now carries **Suricata alerts** too: `grep suricata /var/log/remote/192.168.8.195.log`
