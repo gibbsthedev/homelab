@@ -1,6 +1,6 @@
 # SESSION 72: Wazuh tuned: 231k alerts measured, three custom rules, real visitor IPs, level 10+ to my phone
-**Date:** 2026-12-12 10:56 → 2026-12-15 07:59 CST (in pieces)
-**Machines touched:** wazuh, hermes, t640-mon, pve-node1 (read only), command
+**Date:** 2026-12-12 10:56 → 2026-12-16 09:01 CST (in pieces) · **Status: complete**
+**Machines touched:** wazuh, hermes, t640-mon, pbs, Windows laptop, pve-node1 (read only), command
 **Identifiers:** MACs, serials and secrets stay out of this repo (`xxxx`). The bot token and chat ID are placeholders.
 
 **Continuity:** follows `SESSION-71`. Wazuh had been live since `SESSION-59` with 7 agents, but I had never looked at what
@@ -356,8 +356,83 @@ On **wazuh**, as my normal user: `sudo -k`, `sudo ls`, three wrong passwords.
 - **Telegram 404 = broken URL (often an empty variable), 401 = wrong token.** Bash never complains about an empty variable.
 - Back up, `-t` check, restart, `is-active`: every rule change.
 
-## 10. Next
-- [ ] A frequency rule so a repeating problem (like the full disk) alerts once, loudly
-- [ ] ImageMagick on t640-mon: does anything need it?
-- [ ] Smaller rules: Windows registry integrity changes, dpkg install noise
-- [ ] Reboot the wazuh VM for its pending Ubuntu updates (staying on 24.04)
+## 10. Closing out (12-15 → 12-16)
+
+### The vulnerability inventory: 133k → 51k by removing old kernels
+The Vulnerability Detection dashboard isn't alerts; it's the current list of every CVE matched to every installed package,
+so my rules don't touch it. It showed about 86,000 findings, and **hermes was 99.97% of them** (pbs 15, command 6,
+windows 3, t640-mon 2). Each top CVE counted **28**: one kernel hole, counted once per kernel sub-package (`kernel`, `-core`,
+`-modules`, `-modules-core`, `-modules-extra`, …) and again for every kernel still installed.
+
+Hermes removed its old kernels (`dnf remove --oldinstallonly`, keeping the running one):
+| | Before | Mid-update | After |
+|---|---|---|---|
+| hermes | 86,818 | 122,228 | **51,408** |
+| Critical | 132 | 187 | **77** |
+| High | 8,709 | 12,286 | **5,156** |
+| Medium | 72,174 | 101,699 | **42,679** |
+| Low | 5,537 | 7,702 | **3,372** |
+The jump in the middle was Wazuh listing the new package set before dropping the old one. What's left is mostly kernel CVEs
+on the running kernel with no Red Hat fix yet; they shrink as kernel updates ship. View without the duplicates:
+`NOT package.name: kernel*` in that page's search bar.
+
+### The first real phone alert: Windows agent queue flooded (rule 204, level 12)
+📱 `Wazuh L12 on windows / Agent event queue is flooded / rule 204 | 2026-12-16T07:35:22`, a minute after I turned the
+laptop on. The same alert as Dec 4 14:05 (§5). At boot, Windows writes hundreds of events (services, logons, drivers) while
+the agent runs its startup scans (inventory, configuration assessment, registry integrity). For a few seconds that's more than
+the default **500 events/s** into a **5,000-event** queue, and everything past it is **dropped**: Wazuh is blind on that
+machine right when persistence (new services, startup entries) would show up. Fixed, not silenced.
+
+Windows laptop, PowerShell as Administrator:
+```
+Copy-Item "C:\Program Files (x86)\ossec-agent\ossec.conf" "C:\Program Files (x86)\ossec-agent\ossec.conf.bak-2026-12-16"
+notepad "C:\Program Files (x86)\ossec-agent\ossec.conf"
+```
+```
+<client_buffer>
+  <disabled>no</disabled>
+  <queue_size>20000</queue_size>
+  <events_per_second>1000</events_per_second>
+</client_buffer>
+```
+```
+Restart-Service WazuhSvc
+Get-Service WazuhSvc          # Running
+```
+Queue 5,000 → 20,000 (4× room for a burst); send rate 500 → 1,000/s (the maximum). **Proved:** restarted the laptop, no 204.
+
+### The wazuh VM: patched, still on 24.04, Wazuh locked
+```
+sudo apt update
+apt list --upgradable                                        # Ubuntu packages only, nothing wazuh-*
+sudo apt-mark hold wazuh-manager wazuh-indexer wazuh-dashboard
+sudo apt upgrade -y
+sudo reboot
+lsb_release -d                                               # Ubuntu 24.04.x LTS
+systemctl is-active wazuh-manager wazuh-indexer wazuh-dashboard   # active ×3
+```
+`apt upgrade` never changes the Ubuntu release; only `do-release-upgrade` does, and Wazuh 4.14 supports up to 24.04.
+`apt-mark hold` keeps a routine update from moving Wazuh's own parts (the repo is also disabled on purpose).
+All 7 agents reconnected on their own.
+
+### pbs disk
+`df -h /` on pbs: **6%** used, down from 100% on Dec 2. The machine behind the 154,000 alerts is healthy.
+
+## 11. Status
+**Wazuh tuning: complete.**
+| Check | Result |
+|---|---|
+| Biggest noise sources measured and resolved | ✅ 1007 (kept, cause fixed) · 31151 (fixed at the source) · 23502 (silenced) |
+| Level 10+ tier reviewed, every alert explained | ✅ |
+| Custom rules, tested and documented | ✅ 100100, 100101, 100102 |
+| Real visitor IPs behind the tunnel | ✅ |
+| Level 10+ reaches my phone | ✅ tested with sudo, then a real 204 |
+| Agent drops events at boot | ✅ fixed, verified on restart |
+| Manager patched, release pinned | ✅ |
+
+**Left on purpose (decisions, not open work):**
+- **Wazuh version upgrade** (the "New release" banner): staying on 4.14 with the repo disabled and packages held; an upgrade
+  will be its own planned session.
+- **Level 3–7 polish** (a "tell me once" frequency rule, Windows registry and dpkg noise): never reaches the phone.
+- **ImageMagick on t640-mon:** belongs to hardening that box, not to Wazuh.
+- **Detections for real attacks** (lab attacks mapped to MITRE ATT&CK): the next phase, which uses Wazuh rather than finishing it.

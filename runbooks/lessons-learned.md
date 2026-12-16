@@ -705,3 +705,6 @@
 - A phone alert should mean "act now": CVEs with no fix go to level 7 and come back when a patch ships.
 - sudo + globs: the shell expands * before sudo runs, as the user who can't read the folder.
 - Telegram 404 = broken URL (often an empty variable); 401 = wrong token.
+- Vulnerability Detection counts package rows, not holes: one kernel CVE × sub-packages × installed kernels. Removing old kernels took the inventory from 133k to 51k.
+- Rule 204 (agent queue flooded) = dropped events. Windows floods at boot; raise client_buffer queue_size/events_per_second instead of silencing it.
+- `apt upgrade` never changes the Ubuntu release (`do-release-upgrade` does); `apt-mark hold` pins Wazuh's packages.
