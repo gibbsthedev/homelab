@@ -42,3 +42,4 @@ pve-node1 (Proxmox)
 | # | Session | What |
 |---|---|---|
 | 01 | [`SESSION-01`](SESSION-01-sealed-lab-build-2026-12-16.md) | Built the lab: sealed bridge, VM, Docker, Vulhub, attacker image, isolation proven, `clean` snapshot |
+| 02 | [`SESSION-02`](SESSION-02-cve-2026-24061-telnetd-root-without-password-2026-12-16.md) | **CVE-2026-24061** GNU telnetd: `USER="-f root"` → root with no password. Exploited, decoded on the wire, detection rule written, fixed in 2.8 and re-tested |
