@@ -9,7 +9,7 @@ A homelab built from scratch, documented as a learning log and a portfolio — w
 | **Monitoring** | LibreNMS on 8 devices, central logs, alerts to my phone |
 | **Hosting** | My websites, self-hosted on Proxmox (moved off AWS) |
 | **Backups** | 3-2-1: nightly to a backup server on its own machine, plus offsite in Cloudflare R2 |
-| **Documented** | 71 sessions in [`runbooks/`](runbooks/) |
+| **Documented** | 72 sessions in [`runbooks/`](runbooks/), plus the vuln-lab series in [`vuln-lab/`](vuln-lab/) |
 
 **Contents:** [Goals](#goals) · [Network map](#network-map) · [How the lab reaches the internet](#how-the-lab-reaches-the-internet) · [Segmentation](#segmentation-a-sign-and-a-guard) · [Monitoring](#monitoring-and-alerts) · [Known gap](#known-gap) · [Hardware](#hardware) · [What's next](#whats-next) · [Something I learned](#something-i-learned)
 
@@ -113,6 +113,7 @@ flowchart TB
 | gi2 | Proxmox host (Lenovo M720q) | 192.168.10.2 | Runs the virtual machines |
 | — | Hermes VM | 192.168.10.206 | Hosts my websites |
 | — | Wazuh VM | 192.168.10.20 | SIEM: collects and analyzes security events from my machines ([`SESSION-59`](runbooks/SESSION-59-suricata-servers-openclaw-retired-backup-fix-wazuh-live-2026-11-15.md)) |
+| — | vuln-lab VM | 192.168.10.99 (online only to download, sealed otherwise) | Disposable lab for exploiting real CVEs, on a bridge with no ports ([`vuln-lab/`](vuln-lab/)) |
 | gi9 | pbs (HP t640) | 192.168.10.30 | Proxmox Backup Server: nightly, deduplicated backups of Hermes and Wazuh ([`SESSION-61`](runbooks/SESSION-61-backup-scare-and-proxmox-backup-server-2026-11-19.md)) |
 
 Gateway: the firewall, 192.168.10.1 (OPNsense, since [`SESSION-57`](runbooks/SESSION-57-beryl-4.11-and-phase3-servers-behind-opnsense-2026-11-15.md)). It took the address over from the switch, so nothing inside the servers had to change. The Beryl's route for 192.168.10.0/24 points at the firewall (192.168.8.195), and only my admin laptops and the monitoring box are let in.
@@ -323,6 +324,7 @@ Details for each machine are in [`hardware/`](hardware/) and [`services/`](servi
 - [x] Restore test passed (full VM, new VMID, network disconnected): [`SESSION-70`](runbooks/SESSION-70-pbs-restore-test-and-old-datastore-removed-2026-12-04.md)
 - [x] RAM tested (memtest, 0 errors), monitoring box 4 → 12 GB: [`SESSION-58`](runbooks/SESSION-58-memtest-ram-moves-and-snmpd-boot-race-2026-11-15.md)
 - [x] Firewall RAM 4 → 16 GB: [`SESSION-58`](runbooks/SESSION-58-memtest-ram-moves-and-snmpd-boot-race-2026-11-15.md)
+- [x] **Sealed vuln lab** for running real 2026 CVEs: bridge with no ports, Debian + Docker + Vulhub + Kali, isolation proven, `clean` snapshot: [`vuln-lab/SESSION-01`](vuln-lab/SESSION-01-sealed-lab-build-2026-12-16.md)
 - [ ] Attack the printer from the lab, then harden it one control at a time
 - [ ] **Put all of the admin dashboards on their own VLAN** (a management VLAN), so only my admin devices can reach them
 
@@ -333,6 +335,7 @@ Details for each machine are in [`hardware/`](hardware/) and [`services/`](servi
 | [`runbooks/`](runbooks/) | Session-by-session build logs: not just *what* I did but *why*, including mistakes and how I found them |
 | [`hardware/`](hardware/) | One page per machine: specs, ports, addresses, config |
 | [`services/`](services/) | Per-VM and per-service reference docs (current state, not history) |
+| [`vuln-lab/`](vuln-lab/) | Its own numbered series: spin up a real vulnerable app in a sealed VM, exploit it, detect it, patch it, destroy it |
 
 Every session is written as if someone else — a hiring manager, or future me — needs to understand the reasoning, not just the commands.
 
