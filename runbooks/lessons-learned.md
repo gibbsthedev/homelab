@@ -708,3 +708,13 @@
 - Vulnerability Detection counts package rows, not holes: one kernel CVE × sub-packages × installed kernels. Removing old kernels took the inventory from 133k to 51k.
 - Rule 204 (agent queue flooded) = dropped events. Windows floods at boot; raise client_buffer queue_size/events_per_second instead of silencing it.
 - `apt upgrade` never changes the Ubuntu release (`do-release-upgrade` does); `apt-mark hold` pins Wazuh's packages.
+
+## 2026-12-17 -- secrets scan triaged, the IP in my phone alerts, backups off the root disk
+- Read alerts from different tools as one timeline: a disk warning, a backup failure and a recovery minutes apart were one cause.
+- Keep-last 1 still needs room for two backups while the new one is written.
+- LVM-thin storage holds VM disks only; for backups, carve a thin volume, format it, add it as `dir` storage.
+- Use `--is_mountpoint yes` on backup storage that lives on a mount: if it isn't mounted, Proxmox refuses instead of filling the root disk.
+- Before moving a job, check what reads its output (the R2 script had the old folder hard-coded).
+- After a scan, the question is what the server handed out: count the status codes, then look at every 200.
+- Put what's needed to triage into the alert: the IP was always in the alert data, just not in the message.
+- Traffic through a Cloudflare tunnel never reaches the firewall inbound; block scanners by pattern at the edge.
