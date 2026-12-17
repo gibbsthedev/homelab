@@ -43,3 +43,4 @@ pve-node1 (Proxmox)
 |---|---|---|
 | 01 | [`SESSION-01`](SESSION-01-sealed-lab-build-2026-12-16.md) | Built the lab: sealed bridge, VM, Docker, Vulhub, attacker image, isolation proven, `clean` snapshot |
 | 02 | [`SESSION-02`](SESSION-02-cve-2026-24061-telnetd-root-without-password-2026-12-16.md) | **CVE-2026-24061** GNU telnetd: `USER="-f root"` → root with no password. Exploited, decoded on the wire, detection rule written, fixed in 2.8 and re-tested |
+| 03 | [`SESSION-03`](SESSION-03-cve-2026-27944-nginx-ui-backup-key-leak-to-admin-2026-12-16.md) | **CVE-2026-27944** Nginx UI: unauthenticated backup + its AES key in the reply → decrypted by hand → node secret → admin + rogue user. Kali v2 + new `clean`. Fixed in 2.3.3 and re-tested |
